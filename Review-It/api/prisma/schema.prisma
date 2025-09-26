@@ -1,0 +1,45 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id      Int      @id @default(autoincrement())
+  email   String   @unique
+  auth0Id String   @unique @default("")
+  name    String?
+  reviews Review[]
+}
+
+model Product {
+  id          Int      @id @default(autoincrement())
+  name        String
+  description String
+  price       Float
+  imageUrl    String
+  reviews     Review[]
+  shops       Shop[] // This field creates the back-reference from Product to Shop
+}
+
+model Review {
+  id        Int     @id @default(autoincrement())
+  content   String
+  rating    Int
+  userId    Int
+  productId Int
+  user      User    @relation(fields: [userId], references: [id])
+  product   Product @relation(fields: [productId], references: [id])
+}
+
+model Shop {
+  id        Int     @id @default(autoincrement())
+  name      String
+  latitude  Float
+  longitude Float
+  productId Int
+  product   Product @relation(fields: [productId], references: [id])
+}
